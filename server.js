@@ -154,7 +154,7 @@ const limitaAdmin = rateLimit({
 // Escolas e séries para as telas de acesso e cadastro.
 app.get('/api/escolas', async (req, res) => {
   const [escolas] = await pool.execute(
-    'SELECT id, slug, nome FROM escolas ORDER BY id'
+    'SELECT id, slug, nome FROM escolas WHERE ativa = 1 ORDER BY id'
   );
   const [series] = await pool.execute(
     'SELECT escola_id, nome FROM series ORDER BY id'
@@ -258,7 +258,7 @@ app.post('/api/cadastro', exigeOrigemPermitida, limitaCadastro, async (req, res)
   const senha = String(body.senha || '');
 
   const [escolas] = await pool.execute(
-    'SELECT id FROM escolas WHERE slug = ? LIMIT 1',
+    'SELECT id FROM escolas WHERE slug = ? AND ativa = 1 LIMIT 1',
     [String(body.escola || '')]
   );
   const escola = escolas[0];

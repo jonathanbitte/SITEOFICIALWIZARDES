@@ -109,6 +109,7 @@ async function ensureSchema(connection = pool) {
   // Pagamento: dois links por escola e o status de cada aluno
   await colunaSeNaoExiste(connection, 'escolas', 'link_cartao', 'TEXT NULL');
   await colunaSeNaoExiste(connection, 'escolas', 'link_pix', 'TEXT NULL');
+  await colunaSeNaoExiste(connection, 'escolas', 'ativa', 'TINYINT(1) NOT NULL DEFAULT 1');
   await colunaSeNaoExiste(connection, 'alunos', 'pagamento_status', "VARCHAR(20) NOT NULL DEFAULT 'pendente'");
   await colunaSeNaoExiste(connection, 'alunos', 'pago_em', 'DATETIME(3) NULL');
   await colunaSeNaoExiste(connection, 'alunos', 'forma_pagamento', 'VARCHAR(20) NULL');
@@ -172,6 +173,10 @@ const dadosEscolas = [
   ]],
 ];
 
+// Escolas que não aparecem mais para escolher nem aceitam cadastro novo.
+// Os cadastros antigos continuam no banco. Para reativar, tire o nome da escola desta lista.
+const ESCOLAS_DESATIVADAS = ['brilho-de-sol'];
+
 async function seedOfficialData(connection = pool) {
   const linksCielo = require('./links-cielo');
 
@@ -195,6 +200,11 @@ async function seedOfficialData(connection = pool) {
         [nome, escolaId]
       );
     }
+
+    await connection.execute(
+      'UPDATE escolas SET ativa = ? WHERE id = ?',
+      [ESCOLAS_DESATIVADAS.includes(slug) ? 0 : 1, escolaId]
+    );
 
     const [alunosVinculados] = await connection.execute(
       `SELECT COUNT(*) AS total
