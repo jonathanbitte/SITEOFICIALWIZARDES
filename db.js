@@ -175,7 +175,7 @@ const dadosEscolas = [
 
 // Escolas que não aparecem mais para escolher nem aceitam cadastro novo.
 // Os cadastros antigos continuam no banco. Para reativar, tire o nome da escola desta lista.
-const ESCOLAS_DESATIVADAS = ['brilho-de-sol'];
+const ESCOLAS_DESATIVADAS = ['cariacica'];
 
 async function seedOfficialData(connection = pool) {
   const linksCielo = require('./links-cielo');

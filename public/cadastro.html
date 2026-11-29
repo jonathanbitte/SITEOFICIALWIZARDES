@@ -8,12 +8,13 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Plus+Jakarta+Sans:wght@800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="fluxo.css">
+  <link rel="stylesheet" href="fluxo.css?v=3">
   <style>
     /* Cada escola tem a sua cor, como no material de apoio */
     body{--acc:var(--red);--acc-soft:#fff0f3}
     body[data-escola="fundamental"]{--acc:#d4192a;--acc-soft:#fdecee}
     body[data-escola="cariacica"]{--acc:#1d4ed8;--acc-soft:#e8efff}
+    body[data-escola="brilho-de-sol"]{--acc:#b45309;--acc-soft:#fff3de}
     body[data-escola="salve-rainha"]{--acc:#15803d;--acc-soft:#e5f5ea}
 
     .cad{flex:1;padding:24px 16px 56px}
@@ -196,7 +197,7 @@
         $('nome-escola').textContent = escola.nome;
         const logo = $('logo');
         logo.onerror = () => logo.remove();
-        logo.src = 'images/escolas/' + escola.slug + '.png';
+        logo.src = 'images/escolas/' + escola.slug + '.png?v=3';
         const listaLivros = $('series');
         listaLivros.replaceChildren(new Option('Selecione o livro/série', ''));
         for (const nome of escola.series) {
