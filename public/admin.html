@@ -116,8 +116,10 @@
         mostrarPainel(true);
         status.textContent = 'Acesso administrativo autorizado.';
         await carregar();
-      } catch {
-        status.textContent = 'Não foi possível conectar à API.';
+      } catch (erro) {
+        status.textContent = erro?.name === 'AbortError'
+          ? 'A API demorou mais de 15 segundos para responder. Verifique o serviço do Render.'
+          : 'Não foi possível conectar à API.';
       } finally {
         $('entrar').disabled = false;
       }

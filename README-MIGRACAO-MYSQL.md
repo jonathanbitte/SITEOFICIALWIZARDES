@@ -4,7 +4,7 @@
 
 - Frontend: UOL Host (`https://wizardes.com.br`)
 - API: Render (`https://api.wizardes.com.br`)
-- Banco: MySQL UOL Host
+- Banco: TiDB Cloud Starter (compatível com MySQL)
 - Driver: `mysql2/promise`
 - O arquivo `wizard.db` original não deve ser enviado ao Git nem apagado.
 
@@ -13,11 +13,13 @@
 Configure no serviço Node do Render:
 
 - `NODE_ENV=production`
-- `DB_HOST`: hostname **externo** fornecido pela UOL Host. Não presuma que `10.132.36.3` seja acessível pelo Render; esse endereço é privado.
-- `DB_PORT=3306` (confirme a porta no painel UOL)
-- `DB_NAME=wizardesf7b279ee_wizard`
-- `DB_USER=wizardesf7b279ee_admin`
+- `DB_HOST`: hostname exibido em **Connect > MySQL** no TiDB Cloud
+- `DB_PORT=4000`
+- `DB_NAME`: nome do banco criado no TiDB Cloud
+- `DB_USER`: usuário exibido no TiDB Cloud
 - `DB_PASSWORD`: senha cadastrada diretamente no painel do Render
+- `DB_SSL_MODE=REQUIRED`
+- `DB_SSL_CA_FILE`: caminho do certificado CA do TiDB no serviço do Render
 - `JWT_SECRET`: mantenha o segredo atual, desde que tenha 32 caracteres ou mais
 - `ADMIN_USER=admin`
 - `ADMIN_SENHA`: senha administrativa forte, exclusiva, com pelo menos 12 caracteres
@@ -53,7 +55,7 @@ npm run migrate:sqlite -- "/caminho/para/wizard.db"
 
 Antes de executar, configure no ambiente local as mesmas variáveis `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER` e `DB_PASSWORD`. Não escreva a senha no comando nem no histórico do terminal; use variáveis de ambiente temporárias ou um gerenciador de segredos.
 
-**Atenção à conectividade:** o MySQL precisa aceitar a conexão do computador em que o script será executado. O cPanel atualmente tem as faixas do Render autorizadas; se executar a migração localmente, a UOL pode exigir também a liberação do IP público de saída desse computador. O host privado `10.132.36.3` não deve ser substituído por um endereço inventado. Peça à UOL o hostname de conexão externa para aplicações fora da rede da hospedagem.
+**Atenção à conectividade:** o TiDB Cloud exige TLS. Baixe o certificado CA em **Connect > MySQL**, salve-o como `ca-tidb.pem` na raiz deste projeto e configure `DB_SSL_CA_FILE` apontando para ele. O script de migração usa o mesmo módulo `mysql2` do backend e, por isso, mantém o formato de conexão MySQL.
 
 O script:
 - cria as tabelas se ainda não existirem;
@@ -68,13 +70,13 @@ Não execute a migração repetidamente depois de uma cópia bem-sucedida sem an
 
 ## 4. Deploy e ordem recomendada
 
-1. Confirme com a UOL o hostname externo e a porta do MySQL.
-2. Configure as variáveis no Render. Não altere o DNS principal nem o CNAME `api.wizardes.com.br`.
-3. Execute a migração SQLite → MySQL a partir de um computador com conectividade autorizada.
-4. Faça o deploy do backend atualizado no Render.
-5. Publique os arquivos de `public/` na hospedagem UOL, mantendo `api-config.js` junto das páginas.
-6. Confirme nos logs do Render que a API inicializou e conectou ao MySQL.
-7. Só depois da confirmação, considere o MySQL como banco ativo. Guarde o SQLite original em backup seguro.
+1. Crie o cluster Starter no TiDB Cloud e copie os dados em **Connect > MySQL**.
+2. Baixe o CA do TiDB como `ca-tidb.pem` e coloque-o na raiz do projeto.
+3. Configure as variáveis do TiDB no ambiente local e execute a migração SQLite → TiDB.
+4. Configure as mesmas variáveis no Render, incluindo `DB_SSL_CA_FILE`.
+5. Faça o deploy do backend atualizado no Render.
+6. Publique os arquivos de `public/` na hospedagem UOL, mantendo `api-config.js` junto das páginas.
+7. Confirme nos logs do Render que a API inicializou e conectou ao TiDB. Guarde o SQLite original em backup seguro.
 
 Se a conectividade externa da UOL ainda não estiver confirmada, não remova nem desative a implantação atual que usa SQLite. O novo backend exige conexão MySQL no início e não inicia se a conexão falhar.
 
@@ -107,16 +109,6 @@ A rota de reset também valida a origem autorizada. Não compartilhe a senha adm
 - `public/admin.html`: login e painel administrativo.
 
 
-## Tentativa direta de conexão pelo Render
+## Conexão do Render com o TiDB Cloud
 
-Para a primeira tentativa, configure no painel do Render (Environment):
-
-- `DB_HOST=10.132.36.3`
-- `DB_PORT=3306`
-- `DB_NAME=wizardesf7b279ee_wizard`
-- `DB_USER=wizardesf7b279ee_admin`
-- `DB_PASSWORD`: informe diretamente no painel do Render, nunca no chat ou no repositório.
-
-Mantenha `JWT_SECRET` atual e configure também `ADMIN_USER` e `ADMIN_SENHA` conforme a documentação. Salve e faça um novo deploy. O servidor tenta conectar ao MySQL antes de abrir a porta HTTP; se a conexão falhar, o log mostra o código do erro e o processo encerra, evitando que a API opere sem banco.
-
-`10.132.36.3` é o IP privado informado no cPanel. Esta tentativa só será conclusiva quando executada pelo ambiente do Render; um teste de rede feito em outro provedor não confirma nem descarta a conectividade do Render.
+No painel do Render, configure os valores copiados em **Connect > MySQL** no TiDB, usando a porta `4000`, `DB_SSL_MODE=REQUIRED` e o caminho do `ca-tidb.pem` incluído no deploy. Mantenha `JWT_SECRET`, `ADMIN_USER` e `ADMIN_SENHA` atuais. O servidor tenta conectar ao banco antes de abrir a porta HTTP; se os dados estiverem errados, o log do Render mostrará o erro de conexão.
