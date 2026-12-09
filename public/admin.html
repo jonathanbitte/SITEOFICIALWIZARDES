@@ -94,6 +94,7 @@
     .date { color: var(--muted); font-size: .78rem; }
     .person { display: flex; align-items: center; gap: 9px; }
     .avatar { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 9px; color: var(--blue); background: var(--blue-soft); font-size: .78rem; font-weight: 850; }
+    .school-logo { padding: 3px; object-fit: contain; background: #fff; border: 1px solid var(--line); }
     .person-name { font-weight: 750; }
     .muted { color: var(--muted); }
     .pill { display: inline-flex; align-items: center; gap: 5px; padding: 5px 9px; border-radius: 999px; font-size: .76rem; font-weight: 800; }
@@ -200,6 +201,15 @@
       return String(nome || '?').split(/\s+/).filter(Boolean).slice(0, 2).map((parte) => parte[0]).join('').toUpperCase();
     }
 
+    function logoDaEscola(nome) {
+      const escola = String(nome || '').toLocaleLowerCase('pt-BR');
+      if (escola.includes('brilho')) return 'images/escolas/brilho-de-sol.png';
+      if (escola.includes('cariacica') || escola === 'cec') return 'images/escolas/cariacica.png';
+      if (escola.includes('fundamental')) return 'images/escolas/fundamental.png';
+      if (escola.includes('salve')) return 'images/escolas/salve-rainha.png';
+      return '';
+    }
+
     function renderizar() {
       const termo = $('buscar').value.trim().toLocaleLowerCase('pt-BR');
       const filtrados = cadastros.filter((cadastro) => !termo || valorBusca(cadastro).includes(termo));
@@ -215,8 +225,23 @@
         [cadastro.escola, cadastro.serie].forEach((valor) => { const td = document.createElement('td'); td.textContent = valor == null ? '' : String(valor); tr.appendChild(td); });
 
         const aluno = document.createElement('td');
-        aluno.innerHTML = `<div class="person"><span class="avatar">${iniciais(cadastro.aluno)}</span><span class="person-name"></span></div>`;
-        aluno.querySelector('.person-name').textContent = cadastro.aluno || '';
+        const alunoPerson = document.createElement('div');
+        alunoPerson.className = 'person';
+        const logo = logoDaEscola(cadastro.escola);
+        const avatar = document.createElement(logo ? 'img' : 'span');
+        avatar.className = `avatar${logo ? ' school-logo' : ''}`;
+        if (logo) {
+          avatar.src = logo;
+          avatar.alt = `Logo da escola ${cadastro.escola}`;
+          avatar.title = cadastro.escola || 'Escola';
+        } else {
+          avatar.textContent = iniciais(cadastro.aluno);
+        }
+        const alunoNome = document.createElement('span');
+        alunoNome.className = 'person-name';
+        alunoNome.textContent = cadastro.aluno || '';
+        alunoPerson.append(avatar, alunoNome);
+        aluno.appendChild(alunoPerson);
         tr.appendChild(aluno);
 
         [cadastro.nascimento].forEach((valor) => { const td = document.createElement('td'); td.className = 'muted'; td.textContent = valor == null ? '' : String(valor); tr.appendChild(td); });
